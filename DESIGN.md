@@ -1,6 +1,6 @@
 # DESIGN.md
 
-> **Agent note:** this file is ~21 KB (about 5.3k tokens). Do not read it end to end; jump
+> **Agent note:** this file is ~22 KB (about 5.5k tokens). Do not read it end to end; jump
 > to the section a task needs (AGENTS.md §3 maps tasks to sections), or grep a token,
 > selector, or timing. `css/site.css` remains the source of truth.
 
@@ -118,19 +118,23 @@ overflowing hand falls back to its start instead of hiding the first card.
 ```
 
 - Width `--card-w`; height `min-height: calc(var(--card-w) * 7 / 5)` so the 5:7 proportion is
-  a floor, not a cage. Padding `0.9rem 0.9rem 0.8rem`, gap `0.65rem`.
+  a floor, not a cage. 5:7 is the poker-card ratio (2.5 × 3.5 in), so the hand reads as a
+  real deck. Padding `0.9rem 0.9rem 0.8rem`, gap `0.65rem`.
 - `.card::before` draws the inner hairline at `inset: 0.32rem`, radius
   `calc(var(--radius-card) - 0.3rem)` — the "printed frame" that makes a flat panel read as a
   card.
 - `.card-art` is the fixed window: `aspect-ratio: 8 / 5`, `flex: 0 0 auto`. A screenshot fills
-  it edge to edge (`object-fit: cover`, no padding); an SVG emblem sits inside 0.55rem of
-  padding on a `120 × 84` viewBox. Both cases keep the window identical, so cards stay equal.
+  it edge to edge (`object-fit: cover`, no padding); an app mark or an inline SVG emblem sits
+  inside 0.55rem of padding. The mark is 54% of the window width, rounded and shadowed as its
+  own plate; the emblem uses a `120 × 84` viewBox. Every case keeps the window identical, so
+  cards stay equal.
 - `.card-body` is `flex: 1 1 auto` with a column layout: it absorbs the extra height in the
   stretched landscape row and keeps the actions on the bottom edge. `.card-copy` holds the
   one-line note and the longer `.card-detail`; the detail is `display: none` in the hand and
   absolute in the inspect clone, so swapping the two never changes the card's height.
-- `.card-actions` holds one primary action (`Open` or `Download`, gold) and `Source`. Actions
-  are equal-width (`flex: 1 1 0`), minimum height 2rem.
+- `.card-actions` holds one primary action (`Open` or `Download`, gold), an optional `Manual`
+  for a documentation site, and `Source`. Actions are equal-width (`flex: 1 1 0`), minimum
+  height 2rem.
 - `.card-hit` is a transparent full-bleed button over the card, `z-index: 1`. Actions sit at
   `z-index: 2` with `pointer-events: auto`; the hit button is `display: none` under `.no-js`.
 
@@ -139,8 +143,8 @@ Measured, for reference:
 | Viewport | Card | Art window | Inspect slot | Clone at rest |
 |---|---|---|---|---|
 | 1280 × 900 | 368 × 515 (scale 0.88) | 338 × 211 | 480 × 672 | 480 × 672 |
-| 390 × 844 | 289 × 404 | 258 × 162 | 359 × 502 | 359 × 502 |
-| 844 × 390 | 210 × 249 | 189 × 118 | 218 × 306 | 157 × 306 |
+| 390 × 844 | 304 × 426 | 275 × 172 | 359 × 502 | 359 × 502 |
+| 844 × 390 | 210 × 293 | 189 × 118 | 218 × 306 | 157 × 306 |
 
 ## 6. States
 
@@ -239,7 +243,7 @@ earlier ones at the same specificity.
 |---|---|---|---|
 | default (> 56 rem) | one row, centred | `clamp(16rem, min(30vw, 52vh), 23rem)` | ±9°, 34 px lift, scale 0.88 |
 | `max-width: 56rem` | swipeable strip, next card peeks in | `min(72vw, 19rem)` | ±5°, 18 px lift, scale 0.94 |
-| `max-width: 30rem` | one column, full-width cards, page scrolls | `min(74vw, 20rem)` | ±1.5°, no lift, scale 1 |
+| `max-width: 30rem` | one column, near-full-width cards, page scrolls | `min(78vw, 20rem)` | ±1.5°, no lift, scale 1 |
 | landscape, `max-width: 60rem` + `max-height: 34rem` | one row of three, no scroll, note hidden | `min((100dvh - 6rem) / 1.4, 28vw, 20rem)` | ±1.5°, no lift, scale 1 |
 
 Notes:
@@ -251,7 +255,9 @@ Notes:
   scrolls vertically.
 - In landscape, `align-items: stretch` keeps the three cards equal even though their names
   wrap differently; `min-height: 0` lets the height come from the screen, and the note is
-  dropped to the inspect view.
+  dropped to the inspect view. The Blender card's three actions take two rows there, with the
+  primary on its own line, so that card sets the row height: 293 px at 844 × 390 rather than
+  249 px.
 - The landscape block is last so it wins over the column rule on short, small screens.
 - The strip has no snap points by design; adding them reintroduces the stall they were meant
   to fix.
@@ -289,20 +295,21 @@ Notes:
 | Deal timing | `@keyframes deal` (560 ms) and the three `animation-delay` values | `prefers-reduced-motion` still removes it |
 | Inspect timing | `--dur-fly`, `--dur-back` | `BACK_MS` in `js/site.js` mirrors `--dur-back`; update both |
 | Inspect size | `--inspect-w` | The slot uses `--card-aspect`; on 390 px the veil padding already drops to 0.75rem |
-| Inspect copy | `.card-detail` in `index.html` and its fade in `css/site.css` | The detail is absolute over the note; the text must stay short enough to clear `.card-actions` at 390 px |
+| Inspect copy | `.card-detail` in `index.html` and its fade in `css/site.css` | The detail is absolute over the note; the text must stay short enough to clear `.card-actions` at 360 px |
 | Tilt strength | `TILT_X` / `TILT_Y` and the `stillTop` falloff in `js/site.js` (max ±8° / ±10°, zero at `.card-actions`) | The sway keyframes carry `--rx/--ry`; the clone copies them |
 | Idle sway | `@keyframes sway` stops and `--sway-angle`, `--sway-shift`, `--sway-time`, `--sway-phase` on each `:nth-child` | Check the hand adds no horizontal overflow and that hover still freezes the pose; the clone reads the sway angle in `alignToCard` |
 | Art window ratio | `.card-art { aspect-ratio }` and the screenshot crop | Every card must keep the same window or the cards stop being equal |
+| Card art mark | `.card-art-mark img` (54% width, 0.6rem radius, plate shadow) | A real logo is `alt=""` and `aria-hidden` with the window; check the shadow does not clip at 390 px and in landscape |
 | Add a tool | Copy an `<li class="card" data-card="…">` block, add `--art-…` and `.card[data-card="…"]` | Position in the hand = relevance order; `aria-label` on `.card-hit` |
 | Copy | `index.html` only | Keep one line per tool, around 12 words |
 
 Not to be changed without the owner: the concept (hand + inspect), the single accent, the
-dark-only palette, the 5:7 card, the order of `Open`/`Download` then `Source`.
+dark-only palette, the 5:7 card, the order of `Open`/`Download`, then `Manual`, then `Source`.
 
 ## 11. Known edges
 
-- A very short landscape screen (568 × 320) still scrolls the page about 30 px: three cards
-  at a readable size do not fit there.
+- A very short landscape screen (568 × 320) still scrolls the page about 37 px and its cards
+  are 159 × 261, taller than 5:7: three actions and a readable card do not fit there.
 - Landscape inspect starts with the note visible, so the clone begins taller than the card
   and grows out of its centre; the detailed copy is hidden there, since the slot has no
   room for a paragraph.

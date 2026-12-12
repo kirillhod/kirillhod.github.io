@@ -279,6 +279,19 @@ button:focus-visible {
   height: 100%;
 }
 
+/* A tool with an app mark instead of a screenshot keeps the emblem's inset window and
+   centres the mark on the tinted bed. The mark carries its own dark plate, so it is
+   rounded and shadowed here rather than cropped to the window. */
+.card-art-mark img {
+  display: block;
+  width: 54%;
+  height: auto;
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0 0 1px #ffffff12,
+    0 0.5rem 1.4rem #0000004d;
+}
+
 /* A tool that has a real screenshot fills the window edge to edge instead of sitting in
    it. The images are cut to 8:5, so the shared aspect ratio keeps every window identical. */
 .card-art-shot {
@@ -827,7 +840,7 @@ button:focus-visible {
 
 @media (max-width: 30rem) {
   :root {
-    --card-w: min(74vw, 20rem);
+    --card-w: min(78vw, 20rem);
     --hand-scale: 1;
   }
 
@@ -918,6 +931,12 @@ button:focus-visible {
   .hand .card:nth-child(3) {
     --rot: 1.5deg;
     --lift: 0px;
+  }
+
+  /* Three actions do not fit on one narrow row, so the primary keeps the top line and the
+     two links share the second. */
+  .card[data-card="sprites"] .card-actions .action-primary {
+    flex-basis: 100%;
   }
 }
 

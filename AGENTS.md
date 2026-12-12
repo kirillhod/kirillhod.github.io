@@ -6,9 +6,9 @@ Operating instructions for coding agents working on the GitHub Pages site
 ## 0. Context budget
 
 This file loads every session; it stays under 10 KB. A change needs this file, the
-`DESIGN.md` sections it names, and a slice of one source file (`index.html` 7.7 KB,
-`css/site.css` 21 KB, `js/site.js` 14 KB); grep the selector or symbol first. Do not read
-`DESIGN.md` end to end (~21 KB, 5.3k tokens); jump by heading with the map in §3. Do not
+`DESIGN.md` sections it names, and a slice of one source file (`index.html` 6.7 KB,
+`css/site.css` 22 KB, `js/site.js` 14 KB); grep the selector or symbol first. Do not read
+`DESIGN.md` end to end (~22 KB, 5.5k tokens); jump by heading with the map in §3. Do not
 read `assets/` as text; open a screenshot only for a visual decision. There is no test
 suite: verify with §7 and report it.
 
@@ -89,14 +89,15 @@ changes. Move the sitemap `lastmod` when the page content changes, not for layou
   calls to action, statistics, or marketing.
 - One entry per public tool, ordered by relevance. Each entry has a two-digit position, a
   kind label (`Web app`, `Blender add-on`), the name, a one-line note, and actions. Add
-  `Open` only for a live web tool, `Download` only for a release zip, `Source` for a
-  repository; never call a finished tool a demo. The one gold action gets the tool
-  (`Open` or `Download`). A `Download` points at the latest release zip and moves with the
-  next release.
+  `Open` only for a live web tool, `Download` only for a release zip, `Manual` only for a
+  documentation site, `Source` for a repository; never call a finished tool a demo. The one
+  gold action gets the tool (`Open` or `Download`). A `Download` points at the latest release
+  zip and moves with the next release.
 - Card art is a real screenshot when the tool has one: a `720 × 450` JPEG cropped to `8 / 5`
-  in `assets/`, `alt=""`, filling the window edge to edge. Until then, an inline SVG emblem,
-  `aria-hidden`, one per tool on a `120 × 84` viewBox. Both keep the fixed window, so cards
-  stay equal.
+  in `assets/`, `alt=""`, filling the window edge to edge. A tool with an official mark shows
+  it centered on the art bed, `alt=""`, inside the same inset. Until either exists, an inline
+  SVG emblem, `aria-hidden`, one per tool on a `120 × 84` viewBox. All keep the fixed window,
+  so cards stay equal.
 - The social preview is `assets/social-preview.jpg`, a `1200 × 630` JPEG of the hand,
   referenced by full URL from `og:image` and `twitter:image`. Redo it when the cards, their
   copy, or the fan changes, and keep the declared width and height in step.
@@ -131,8 +132,8 @@ There is no test suite; verification is manual and reported.
 
 - Open `index.html` from disk and through a local server (`python -m http.server`).
 - Check 360, 768, and 1280 px widths; keyboard-only pass; the palette stays dark whatever
-  the system setting is. Below 30 rem the hand is one column of full-width cards with notes
-  and actions, and only the page scrolls, nothing sideways. Between 30 and 56 rem it is a
+  the system setting is. Below 30 rem the hand is one column of wide cards with notes and
+  actions, and only the page scrolls, nothing sideways. Between 30 and 56 rem it is a
   swipe strip: the next card peeks in, the strip reaches the last card without snapping
   back, and the page does not scroll sideways. On a landscape phone, below 60 rem wide and
   34 rem tall, the three cards fit one row sized by the screen height with the note left to
@@ -143,7 +144,7 @@ There is no test suite; verification is manual and reported.
   changing — or the flight jumps. The clone reads the card's sway rotation as well as its
   fan angle, so it starts on the card; more than about 2 px is a jump. In inspect the note
   fades out and the detail fades in without reflowing the clone, and the detail ends above
-  `.card-actions` at 390 px. The close button and hint leave on the first frame of the
+  `.card-actions` at 360 px. The close button and hint leave on the first frame of the
   return, and the way back is shorter than the way in.
 - Repeat with JavaScript disabled and with `prefers-reduced-motion` forced.
 - Confirm no console errors, no network requests besides navigation, and that every link
